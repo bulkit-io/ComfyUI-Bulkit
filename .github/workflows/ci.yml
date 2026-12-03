@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      # The node pack itself is not pip-installable (its Registry name "bulkit" matches the
+      # SDK it depends on), so install runtime + dev requirements directly.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python - <<'PY' > dev-requirements.txt
+          import sys
+          if sys.version_info >= (3, 11):
+              import tomllib
+          else:
+              import pip._vendor.tomli as tomllib
+          with open("pyproject.toml", "rb") as f:
+              print("\n".join(tomllib.load(f)["project"]["optional-dependencies"]["dev"]))
+          PY
+          python -m pip install -r dev-requirements.txt
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format
+        run: ruff format --check .
+
+      - name: Pyright
+        run: pyright
+
+      - name: Pytest
+        run: pytest
+
+      - name: Import smoke test
+        run: |
+          python - <<'PY'
+          import importlib.util, pathlib
+          root = pathlib.Path.cwd()
+          spec = importlib.util.spec_from_file_location(
+              "comfyui_bulkit", root / "__init__.py", submodule_search_locations=[str(root)]
+          )
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          assert len(module.NODE_CLASS_MAPPINGS) == 6, module.NODE_CLASS_MAPPINGS
+          assert set(module.NODE_CLASS_MAPPINGS) == set(module.NODE_DISPLAY_NAME_MAPPINGS)
+          assert module.WEB_DIRECTORY == "./web"
+          print("OK", sorted(module.NODE_CLASS_MAPPINGS))
+          PY

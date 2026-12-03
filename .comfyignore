@@ -1,0 +1,19 @@
+# Development-only files excluded from the Comfy Registry bundle
+tests/
+.github/
+PLAN.md
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__pycache__/
+*.pyc
+.coverage
+htmlcov/
+.env
+.env.*
+credentials.json
+.DS_Store
+.gitignore
+.comfyignore
