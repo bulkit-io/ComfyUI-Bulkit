@@ -729,7 +729,7 @@ def _load_root_package() -> Any:
 
 def test_root_package_exports() -> None:
     module = _load_root_package()
-    assert module.WEB_DIRECTORY == "./web"
+    assert module.WEB_DIRECTORY == "./web/js"
     assert set(module.NODE_CLASS_MAPPINGS) == set(EXPECTED)
     assert module.NODE_DISPLAY_NAME_MAPPINGS == NODE_DISPLAY_NAME_MAPPINGS
     assert set(module.__all__) == {
@@ -776,4 +776,4 @@ def test_fresh_process_import_smoke() -> None:
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, check=True, cwd="/"
     )
-    assert result.stdout.strip() == "6 ./web"
+    assert result.stdout.strip() == "6 ./web/js"

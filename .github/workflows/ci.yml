@@ -64,6 +64,9 @@ jobs:
           spec.loader.exec_module(module)
           assert len(module.NODE_CLASS_MAPPINGS) == 6, module.NODE_CLASS_MAPPINGS
           assert set(module.NODE_CLASS_MAPPINGS) == set(module.NODE_DISPLAY_NAME_MAPPINGS)
-          assert module.WEB_DIRECTORY == "./web"
+          assert module.WEB_DIRECTORY == "./web/js"
           print("OK", sorted(module.NODE_CLASS_MAPPINGS))
           PY
+
+      - name: Check web extension syntax
+        run: node --check web/js/bulkit.js

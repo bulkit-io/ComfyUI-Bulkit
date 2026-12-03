@@ -301,13 +301,17 @@ def test_same_origin_mutations_allowed(state, method):
     asyncio.run(serve(state, scenario))
 
 
+class StatusError(RuntimeError):
+    status_code: int | None = None
+
+
 @pytest.mark.parametrize(
     "path", ["/bulkit/channels", "/bulkit/tags", "/bulkit/channels/ch_1/capabilities"]
 )
 @pytest.mark.parametrize("status", [401, 429, 503, None])
 def test_sdk_errors_are_sanitized(state, path, status):
     async def scenario(client):
-        exc = RuntimeError(f"Dangerous upstream response containing {SECRET}")
+        exc = StatusError(f"Dangerous upstream response containing {SECRET}")
         exc.status_code = status
         state.sdk.failure = exc
         await checked(await client.get(path), status or 502)
