@@ -1,0 +1,66 @@
+[project]
+name = "bulkit"
+version = "0.1.0"
+description = "Official Bulkit nodes for ComfyUI: upload AI-generated images and videos and draft, schedule or publish them to 12 social platforms."
+authors = [{ name = "Bulkit" }]
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = ["bulkit>=0.1.1", "Pillow>=10.0.0", "numpy>=1.24.0"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "respx>=0.21.1",
+    "ruff>=0.8.0",
+    "pyright>=1.1.389",
+    "aiohttp>=3.9.0",
+]
+
+[project.urls]
+Repository = "https://github.com/bulkit-io/ComfyUI-Bulkit"
+Homepage = "https://bulkit.io"
+Documentation = "https://docs.bulkit.io"
+
+[tool.comfy]
+PublisherId = "bulkit"
+DisplayName = "Bulkit"
+Icon = "https://bulkit.io/icon.png"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = [".venv", "web", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "BLE", "A", "N"]
+ignore = [
+    "N802", # ComfyUI requires INPUT_TYPES / IS_CHANGED method names
+    "N999", # the repo directory name (ComfyUI-Bulkit) is not a valid module name
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["BLE", "N", "B011"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bulkit_comfy"]
+
+[tool.pyright]
+include = ["__init__.py", "bulkit_comfy", "tests"]
+exclude = [".venv", "**/__pycache__"]
+pythonVersion = "3.10"
+typeCheckingMode = "standard"
+reportMissingModuleSource = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error::DeprecationWarning:bulkit_comfy.*"]
