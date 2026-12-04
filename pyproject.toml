@@ -32,7 +32,7 @@ Documentation = "https://docs.bulkit.io"
 [tool.comfy]
 PublisherId = "bulkit"
 DisplayName = "Bulkit"
-Icon = "https://bulkit.io/icon.png"
+Icon = "https://bulkit.io/icon.svg"
 
 [tool.ruff]
 line-length = 100
